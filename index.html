@@ -59,8 +59,10 @@ td{color:#42546a}
 .notice{background:#fff7e8;border:1px solid #f2dfb7;color:#805a1d;padding:12px;border-radius:8px;font-size:13px;margin-bottom:18px}
 .receipt{border:1px dashed #bdcbd8;padding:16px;border-radius:8px;margin-top:15px}
 footer{text-align:center;color:#9aa7b5;font-size:12px;padding:20px}
-@media(max-width:950px){.cards{grid-template-columns:repeat(2,1fr)}.sidebar{width:205px}}
-@media(max-width:650px){.layout{display:block}.sidebar{width:100%;padding:12px}.logo{margin:0 0 8px}.nav{display:flex;overflow-x:auto;gap:4px}.nav-title{display:none}.nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.topbar{padding:0 14px}.content{padding:17px}.cards{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.topbar input{width:55%}}
+.category-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.category-item{background:#f4f8fc;padding:12px;border-radius:8px;font-size:13px}
+@media(max-width:950px){.cards{grid-template-columns:repeat(2,1fr)}.sidebar{width:205px}.category-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.layout{display:block}.sidebar{width:100%;padding:12px}.logo{margin:0 0 8px}.nav{display:flex;overflow-x:auto;gap:4px}.nav-title{display:none}.nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.topbar{padding:0 14px}.content{padding:17px}.cards{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.topbar input{width:55%}.category-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -82,169 +84,221 @@ footer{text-align:center;color:#9aa7b5;font-size:12px;padding:20px}
 </aside>
 
 <main class="main">
- <header class="topbar">
-  <input id="globalSearch" placeholder="Search current table..." oninput="searchCurrent()">
-  <div class="profile">👤 Administrator</div>
- </header>
- <div class="content">
+<header class="topbar">
+ <input id="globalSearch" placeholder="Search current table..." oninput="searchCurrent()">
+ <div class="profile">👤 Administrator</div>
+</header>
+<div class="content">
 
- <section id="dashboard" class="page">
-  <div class="page-head"><div><h1>Dashboard</h1><p class="subtitle">Welcome to your pharmacy management system.</p></div><span id="today"></span></div>
-  <div class="cards">
-   <div class="card"><span class="stat-icon">💊</span><div class="stat-label">Total Medicines</div><div class="stat-value" id="statMeds">0</div></div>
-   <div class="card"><span class="stat-icon">📦</span><div class="stat-label">Available Stock</div><div class="stat-value" id="statStock">0</div></div>
-   <div class="card"><span class="stat-icon">⚠️</span><div class="stat-label">Low Stock Items</div><div class="stat-value" id="statLow">0</div></div>
-   <div class="card"><span class="stat-icon">💰</span><div class="stat-label">Recorded Sales</div><div class="stat-value" id="statSales">₱0.00</div></div>
-  </div>
-  <div class="panel"><h3>Recent Medicines</h3><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Category</th><th>Stock</th><th>Price</th><th>Status</th></tr></thead><tbody id="recentMeds"></tbody></table></div></div>
-  <div class="panel"><h3>Low Stock Alert</h3><div id="lowAlerts" class="empty">No low-stock medicines.</div></div>
- </section>
-
- <section id="medicines" class="page hidden">
-  <div class="page-head"><div><h1>Medicine Management</h1><p class="subtitle">Manage your medicine records.</p></div><button onclick="openMedicineForm()">+ Add Medicine</button></div>
-  <div id="medicineForm" class="panel hidden">
-   <h3 id="medicineFormTitle">Add New Medicine</h3>
-   <form onsubmit="saveMedicine(event)">
-    <input type="hidden" id="medId">
-    <div class="form-grid">
-     <div class="field"><label>Medicine Name</label><input id="medName" required></div>
-     <div class="field"><label>Category</label><select id="medCategory" required></select></div>
-     <div class="field"><label>Brand</label><input id="medBrand"></div>
-     <div class="field"><label>Quantity in Stock</label><input id="medQty" type="number" min="0" required></div>
-     <div class="field"><label>Price (₱)</label><input id="medPrice" type="number" min="0" step=".01" required></div>
-     <div class="field"><label>Expiry Date</label><input id="medExpiry" type="date" required></div>
-     <div class="field"><label>Supplier</label><select id="medSupplier"><option value="">Select supplier</option></select></div>
-     <div class="field"><label>Minimum Stock Alert</label><input id="medMinimum" type="number" min="0" value="10"></div>
-    </div>
-    <div class="form-actions"><button type="submit">Save Medicine</button><button type="button" class="secondary" onclick="closeMedicineForm()">Cancel</button></div>
-   </form>
-  </div>
-  <div class="panel"><div class="summary"><h3>Medicine List</h3><span id="medicineCount"></span></div><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Category</th><th>Brand</th><th>Stock</th><th>Price</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="medicineRows"></tbody></table></div></div>
- </section>
-
- <section id="inventory" class="page hidden">
-  <div class="page-head"><div><h1>Inventory</h1><p class="subtitle">Monitor available, low-stock, and out-of-stock medicines.</p></div></div>
-  <div class="cards">
-   <div class="card"><div class="stat-label">Available Units</div><div class="stat-value" id="invAvailable">0</div></div>
-   <div class="card"><div class="stat-label">Low Stock</div><div class="stat-value" id="invLow">0</div></div>
-   <div class="card"><div class="stat-label">Out of Stock</div><div class="stat-value" id="invOut">0</div></div>
-   <div class="card"><div class="stat-label">Expired</div><div class="stat-value" id="invExpired">0</div></div>
-  </div>
-  <div class="panel"><h3>Inventory Records</h3><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Quantity</th><th>Minimum</th><th>Expiry</th><th>Status</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div>
- </section>
-
- <section id="categories" class="page hidden">
-  <div class="page-head"><div><h1>Categories</h1><p class="subtitle">Organize your medicine categories.</p></div></div>
-  <div class="panel"><form onsubmit="addCategory(event)" class="summary"><input id="newCategory" placeholder="Enter category name" required style="padding:11px;border:1px solid #dce4ed;border-radius:7px;flex:1"><button>Add Category</button></form></div>
-  <div class="panel"><h3>Category List</h3><div id="categoryList"></div></div>
- </section>
-
- <section id="suppliers" class="page hidden">
-  <div class="page-head"><div><h1>Suppliers</h1><p class="subtitle">Manage pharmacy suppliers.</p></div></div>
-  <div class="panel"><h3>Add Supplier</h3><form onsubmit="addSupplier(event)"><div class="form-grid">
-   <div class="field"><label>Supplier Name</label><input id="supName" required></div>
-   <div class="field"><label>Contact Number</label><input id="supPhone"></div>
-   <div class="field"><label>Email</label><input id="supEmail" type="email"></div>
-   <div class="field"><label>Address</label><input id="supAddress"></div>
-  </div><div class="form-actions"><button>Add Supplier</button></div></form></div>
-  <div class="panel"><h3>Supplier List</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>Email</th><th>Address</th><th>Action</th></tr></thead><tbody id="supplierRows"></tbody></table></div></div>
- </section>
-
- <section id="sales" class="page hidden">
-  <div class="page-head"><div><h1>Sales / Point of Sale</h1><p class="subtitle">Record medicine purchases and create receipts.</p></div></div>
-  <div class="notice">Demo checkout only. This system records transactions locally and does not process real payments. Follow applicable pharmacy rules and verify prescriptions with a licensed pharmacist.</div>
-  <div class="panel"><h3>New Sale</h3><form onsubmit="recordSale(event)">
-   <div class="form-grid">
-    <div class="field"><label>Customer Name</label><input id="saleCustomer" required></div>
-    <div class="field"><label>Medicine</label><select id="saleMedicine" required onchange="updateSalePrice()"></select></div>
-    <div class="field"><label>Quantity</label><input id="saleQty" type="number" min="1" value="1" required oninput="updateSalePrice()"></div>
-    <div class="field"><label>Payment Method</label><select id="salePayment"><option>Cash</option><option>Demo E-wallet</option><option>Other</option></select></div>
-   </div>
-   <div class="summary"><strong>Unit Price: <span id="saleUnit">₱0.00</span></strong><strong>Total: <span id="saleTotal">₱0.00</span></strong></div>
-   <button type="submit">Record Sale</button>
-  </form></div>
-  <div class="panel"><h3>Sales History</h3><div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Medicine</th><th>Qty</th><th>Total</th><th>Payment</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
-  <div id="receiptArea"></div>
- </section>
-
- <section id="customers" class="page hidden">
-  <div class="page-head"><div><h1>Customers</h1><p class="subtitle">Manage customer information.</p></div></div>
-  <div class="panel"><h3>Add Customer</h3><form onsubmit="addCustomer(event)"><div class="form-grid">
-   <div class="field"><label>Full Name</label><input id="custName" required></div>
-   <div class="field"><label>Contact Number</label><input id="custPhone"></div>
-  </div><div class="form-actions"><button>Add Customer</button></div></form></div>
-  <div class="panel"><h3>Customer Records</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>Action</th></tr></thead><tbody id="customerRows"></tbody></table></div></div>
- </section>
-
- <section id="reports" class="page hidden">
-  <div class="page-head"><div><h1>Reports</h1><p class="subtitle">View pharmacy sales and stock summaries.</p></div><button onclick="exportSales()">Export Sales CSV</button></div>
-  <div class="cards">
-   <div class="card"><div class="stat-label">Total Sales</div><div class="stat-value" id="reportSales">₱0.00</div></div>
-   <div class="card"><div class="stat-label">Transactions</div><div class="stat-value" id="reportTransactions">0</div></div>
-   <div class="card"><div class="stat-label">Medicines Listed</div><div class="stat-value" id="reportMedicines">0</div></div>
-   <div class="card"><div class="stat-label">Total Stock Units</div><div class="stat-value" id="reportStock">0</div></div>
-  </div>
-  <div class="panel"><h3>Sales Summary</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Receipt</th><th>Customer</th><th>Total</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
- </section>
-
- <section id="settings" class="page hidden">
-  <div class="page-head"><div><h1>Settings</h1><p class="subtitle">Customize your pharmacy information.</p></div></div>
-  <div class="panel"><h3>Pharmacy Information</h3><form onsubmit="saveSettings(event)">
-   <div class="form-grid">
-    <div class="field"><label>Pharmacy Name</label><input id="settingName"></div>
-    <div class="field"><label>Contact Number</label><input id="settingPhone"></div>
-    <div class="field"><label>Address</label><input id="settingAddress"></div>
-    <div class="field"><label>Administrator Name</label><input id="settingAdmin"></div>
-   </div><div class="form-actions"><button>Save Settings</button></div>
-  </form></div>
-  <div class="panel"><h3>Data Management</h3><p class="subtitle" style="margin-bottom:15px">Your records are stored in this browser only. Clearing browser data may remove them.</p><button class="danger" onclick="clearAllData()">Clear All System Data</button></div>
- </section>
+<section id="dashboard" class="page">
+ <div class="page-head"><div><h1>Dashboard</h1><p class="subtitle">Welcome to your pharmacy management system.</p></div><span id="today"></span></div>
+ <div class="cards">
+  <div class="card"><span class="stat-icon">💊</span><div class="stat-label">Total Medicines</div><div class="stat-value" id="statMeds">0</div></div>
+  <div class="card"><span class="stat-icon">📦</span><div class="stat-label">Available Stock</div><div class="stat-value" id="statStock">0</div></div>
+  <div class="card"><span class="stat-icon">⚠️</span><div class="stat-label">Low Stock Items</div><div class="stat-value" id="statLow">0</div></div>
+  <div class="card"><span class="stat-icon">💰</span><div class="stat-label">Recorded Sales</div><div class="stat-value" id="statSales">₱0.00</div></div>
  </div>
- <footer>Pharmacy Management System • Demo Version</footer>
+ <div class="panel"><h3>Recent Medicines</h3><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Category</th><th>Stock</th><th>Price</th><th>Status</th></tr></thead><tbody id="recentMeds"></tbody></table></div></div>
+ <div class="panel"><h3>Low Stock Alert</h3><div id="lowAlerts" class="empty">No low-stock medicines.</div></div>
+</section>
+
+<section id="medicines" class="page hidden">
+ <div class="page-head"><div><h1>Medicine Management</h1><p class="subtitle">Manage and organize your medicine records.</p></div><button onclick="openMedicineForm()">+ Add Medicine</button></div>
+ <div class="panel"><h3>Medicine Categories</h3><div id="medicineCategoryList" class="category-grid"></div></div>
+ <div id="medicineForm" class="panel hidden">
+  <h3 id="medicineFormTitle">Add New Medicine</h3>
+  <form onsubmit="saveMedicine(event)">
+   <input type="hidden" id="medId">
+   <div class="form-grid">
+    <div class="field"><label>Medicine Name</label><input id="medName" required></div>
+    <div class="field"><label>Category</label><select id="medCategory" required></select></div>
+    <div class="field"><label>Brand</label><input id="medBrand"></div>
+    <div class="field"><label>Quantity in Stock</label><input id="medQty" type="number" min="0" required></div>
+    <div class="field"><label>Price (₱)</label><input id="medPrice" type="number" min="0" step=".01" required></div>
+    <div class="field"><label>Expiry Date</label><input id="medExpiry" type="date" required></div>
+    <div class="field"><label>Supplier</label><select id="medSupplier"><option value="">Select supplier</option></select></div>
+    <div class="field"><label>Minimum Stock Alert</label><input id="medMinimum" type="number" min="0" value="10"></div>
+   </div>
+   <div class="form-actions"><button type="submit">Save Medicine</button><button type="button" class="secondary" onclick="closeMedicineForm()">Cancel</button></div>
+  </form>
+ </div>
+ <div class="panel"><div class="summary"><h3>Medicine List</h3><span id="medicineCount"></span></div><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Category</th><th>Brand</th><th>Stock</th><th>Price</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="medicineRows"></tbody></table></div></div>
+</section>
+
+<section id="inventory" class="page hidden">
+ <div class="page-head"><div><h1>Inventory</h1><p class="subtitle">Monitor medicine stock and expiry dates.</p></div></div>
+ <div class="cards">
+  <div class="card"><div class="stat-label">Available Units</div><div class="stat-value" id="invAvailable">0</div></div>
+  <div class="card"><div class="stat-label">Low Stock</div><div class="stat-value" id="invLow">0</div></div>
+  <div class="card"><div class="stat-label">Out of Stock</div><div class="stat-value" id="invOut">0</div></div>
+  <div class="card"><div class="stat-label">Expired</div><div class="stat-value" id="invExpired">0</div></div>
+ </div>
+ <div class="panel"><h3>Inventory Records</h3><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Category</th><th>Quantity</th><th>Minimum</th><th>Expiry</th><th>Status</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div>
+</section>
+
+<section id="categories" class="page hidden">
+ <div class="page-head"><div><h1>Categories</h1><p class="subtitle">Organize your pharmacy medicine categories.</p></div></div>
+ <div class="panel"><form onsubmit="addCategory(event)" class="summary"><input id="newCategory" placeholder="Enter category name" required style="padding:11px;border:1px solid #dce4ed;border-radius:7px;flex:1"><button>Add Category</button></form></div>
+ <div class="panel"><h3>Category List</h3><div id="categoryList"></div></div>
+</section>
+
+<section id="suppliers" class="page hidden">
+ <div class="page-head"><div><h1>Suppliers</h1><p class="subtitle">Manage pharmacy suppliers.</p></div></div>
+ <div class="panel"><h3>Add Supplier</h3><form onsubmit="addSupplier(event)"><div class="form-grid">
+  <div class="field"><label>Supplier Name</label><input id="supName" required></div>
+  <div class="field"><label>Contact Number</label><input id="supPhone"></div>
+  <div class="field"><label>Email</label><input id="supEmail" type="email"></div>
+  <div class="field"><label>Address</label><input id="supAddress"></div>
+ </div><div class="form-actions"><button>Add Supplier</button></div></form></div>
+ <div class="panel"><h3>Supplier List</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>Email</th><th>Address</th><th>Action</th></tr></thead><tbody id="supplierRows"></tbody></table></div></div>
+</section>
+
+<section id="sales" class="page hidden">
+ <div class="page-head"><div><h1>Sales / Point of Sale</h1><p class="subtitle">Record medicine purchases and create receipts.</p></div></div>
+ <div class="notice">Demo checkout only. This system does not process real payments. Prescription medicines and regulated products require appropriate professional oversight.</div>
+ <div class="panel"><h3>New Sale</h3><form onsubmit="recordSale(event)">
+  <div class="form-grid">
+   <div class="field"><label>Customer Name</label><input id="saleCustomer" required></div>
+   <div class="field"><label>Medicine</label><select id="saleMedicine" required onchange="updateSalePrice()"></select></div>
+   <div class="field"><label>Quantity</label><input id="saleQty" type="number" min="1" value="1" required oninput="updateSalePrice()"></div>
+   <div class="field"><label>Payment Method</label><select id="salePayment"><option>Cash</option><option>Demo E-wallet</option><option>Other</option></select></div>
+  </div>
+  <div class="summary"><strong>Unit Price: <span id="saleUnit">₱0.00</span></strong><strong>Total: <span id="saleTotal">₱0.00</span></strong></div>
+  <button type="submit">Record Sale</button>
+ </form></div>
+ <div class="panel"><h3>Sales History</h3><div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Medicine</th><th>Qty</th><th>Total</th><th>Payment</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
+ <div id="receiptArea"></div>
+</section>
+
+<section id="customers" class="page hidden">
+ <div class="page-head"><div><h1>Customers</h1><p class="subtitle">Manage customer information.</p></div></div>
+ <div class="panel"><h3>Add Customer</h3><form onsubmit="addCustomer(event)"><div class="form-grid">
+  <div class="field"><label>Full Name</label><input id="custName" required></div>
+  <div class="field"><label>Contact Number</label><input id="custPhone"></div>
+ </div><div class="form-actions"><button>Add Customer</button></div></form></div>
+ <div class="panel"><h3>Customer Records</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>Action</th></tr></thead><tbody id="customerRows"></tbody></table></div></div>
+</section>
+
+<section id="reports" class="page hidden">
+ <div class="page-head"><div><h1>Reports</h1><p class="subtitle">View pharmacy sales and stock summaries.</p></div><button onclick="exportSales()">Export Sales CSV</button></div>
+ <div class="cards">
+  <div class="card"><div class="stat-label">Total Sales</div><div class="stat-value" id="reportSales">₱0.00</div></div>
+  <div class="card"><div class="stat-label">Transactions</div><div class="stat-value" id="reportTransactions">0</div></div>
+  <div class="card"><div class="stat-label">Medicines Listed</div><div class="stat-value" id="reportMedicines">0</div></div>
+  <div class="card"><div class="stat-label">Total Stock Units</div><div class="stat-value" id="reportStock">0</div></div>
+ </div>
+ <div class="panel"><h3>Sales Summary</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Receipt</th><th>Customer</th><th>Total</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
+</section>
+
+<section id="settings" class="page hidden">
+ <div class="page-head"><div><h1>Settings</h1><p class="subtitle">Customize your pharmacy information.</p></div></div>
+ <div class="panel"><h3>Pharmacy Information</h3><form onsubmit="saveSettings(event)">
+  <div class="form-grid">
+   <div class="field"><label>Pharmacy Name</label><input id="settingName"></div>
+   <div class="field"><label>Contact Number</label><input id="settingPhone"></div>
+   <div class="field"><label>Address</label><input id="settingAddress"></div>
+   <div class="field"><label>Administrator Name</label><input id="settingAdmin"></div>
+  </div><div class="form-actions"><button>Save Settings</button></div>
+ </form></div>
+ <div class="panel"><h3>Data Management</h3><p class="subtitle" style="margin-bottom:15px">Records are stored in this browser only. Clearing browser data may remove them.</p><button class="danger" onclick="clearAllData()">Clear All System Data</button></div>
+</section>
+</div>
+<footer>Pharmacy Management System • Demo Version</footer>
 </main>
 </div>
 
 <script>
-const KEY="pharmacy_management_system_v1";
+const KEY="pharmacy_management_system_v2";
+
+const allCategories=[
+"Pain Relievers and Fever Reducers",
+"Antibiotics",
+"Antivirals",
+"Antifungals",
+"Antihistamines and Allergy Medicines",
+"Cough and Cold Medicines",
+"Vitamins and Supplements",
+"Digestive and Gastrointestinal Medicines",
+"Antacids",
+"Oral Rehydration Solutions",
+"Diabetes Medicines",
+"Blood Pressure Medicines",
+"Heart and Cardiovascular Medicines",
+"Respiratory and Asthma Medicines",
+"Skin and Dermatological Medicines",
+"Eye Medicines",
+"Ear Medicines",
+"First Aid and Wound Care",
+"Topical Medicines",
+"Muscle and Joint Medicines",
+"Neurological Medicines",
+"Mental Health Medicines",
+"Hormonal Medicines",
+"Maternal and Women's Health",
+"Children's Medicines",
+"Dental and Oral Care",
+"Kidney and Urinary Medicines",
+"Medical Supplies",
+"Vaccines",
+"Other Medicines"
+];
+
 const defaults={
  medicines:[
-  {id:1,name:"Paracetamol 500mg",category:"Pain Relief",brand:"Generic",qty:120,price:2.50,expiry:"2027-12-31",supplier:"",minimum:20},
-  {id:2,name:"Vitamin C 500mg",category:"Vitamins",brand:"Generic",qty:8,price:5,expiry:"2027-08-30",supplier:"",minimum:15},
-  {id:3,name:"Cetirizine 10mg",category:"Allergy",brand:"Generic",qty:50,price:4,expiry:"2027-10-15",supplier:"",minimum:10},
-  {id:4,name:"Antacid Tablets",category:"Digestive Health",brand:"Generic",qty:0,price:3,expiry:"2027-06-01",supplier:"",minimum:10}
+  {id:1,name:"Paracetamol 500mg",category:"Pain Relievers and Fever Reducers",brand:"Generic",qty:120,price:2.50,expiry:"2027-12-31",supplier:"",minimum:20},
+  {id:2,name:"Vitamin C 500mg",category:"Vitamins and Supplements",brand:"Generic",qty:8,price:5,expiry:"2027-08-30",supplier:"",minimum:15},
+  {id:3,name:"Cetirizine 10mg",category:"Antihistamines and Allergy Medicines",brand:"Generic",qty:50,price:4,expiry:"2027-10-15",supplier:"",minimum:10},
+  {id:4,name:"Antacid Tablets",category:"Antacids",brand:"Generic",qty:0,price:3,expiry:"2027-06-01",supplier:"",minimum:10}
  ],
- categories:["Pain Relief","Vitamins","Allergy","Digestive Health","First Aid","Personal Care"],
- suppliers:[],customers:[],sales:[],
+ categories:allCategories,
+ suppliers:[],
+ customers:[],
+ sales:[],
  settings:{name:"My Pharmacy",phone:"",address:"",admin:"Administrator"}
 };
+
 let data;
-try{data=JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}catch(e){data=JSON.parse(JSON.stringify(defaults))}
+try{
+ data=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(defaults));
+ data.categories=[...new Set([...allCategories,...(data.categories||[])])];
+ data.medicines=data.medicines||[];
+ data.suppliers=data.suppliers||[];
+ data.customers=data.customers||[];
+ data.sales=data.sales||[];
+ data.settings=data.settings||defaults.settings;
+}catch(e){data=JSON.parse(JSON.stringify(defaults))}
+
 function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
 function money(n){return "₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function nextId(list){return list.length?Math.max(...list.map(x=>Number(x.id)||0))+1:1}
 function status(m){
  if(m.qty<=0)return '<span class="status out">Out of Stock</span>';
- if(m.expiry && m.expiry<new Date().toISOString().slice(0,10))return '<span class="status out">Expired</span>';
+ if(m.expiry&&m.expiry<new Date().toISOString().slice(0,10))return '<span class="status out">Expired</span>';
  if(m.qty<=m.minimum)return '<span class="status low">Low Stock</span>';
  return '<span class="status">Available</span>';
 }
+
 let currentPage="dashboard";
+
 function showPage(id,btn){
  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
  document.getElementById(id).classList.remove("hidden");
  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
  if(btn)btn.classList.add("active");
- else document.querySelectorAll(".nav button").forEach(b=>{if(b.textContent.toLowerCase().includes(id==="dashboard"?"dashboard":id==="medicines"?"medicines":id==="inventory"?"inventory":id==="categories"?"categories":id==="suppliers"?"suppliers":id==="sales"?"sales":id==="customers"?"customers":id==="reports"?"reports":"settings"))b.classList.add("active")});
  currentPage=id;
  document.getElementById("globalSearch").value="";
 }
+
 function searchCurrent(){
  const q=document.getElementById("globalSearch").value.toLowerCase();
  const section=document.getElementById(currentPage);
  if(!section)return;
- section.querySelectorAll("tbody tr").forEach(tr=>tr.style.display=tr.innerText.toLowerCase().includes(q)?"":"none");
+ section.querySelectorAll("tbody tr").forEach(tr=>{
+  tr.style.display=tr.innerText.toLowerCase().includes(q)?"":"none";
+ });
 }
+
 function renderDashboard(){
  const total=data.medicines.reduce((s,m)=>s+Number(m.qty),0);
  const low=data.medicines.filter(m=>m.qty<=m.minimum&&m.qty>0);
@@ -256,14 +310,17 @@ function renderDashboard(){
  document.getElementById("recentMeds").innerHTML=data.medicines.slice(-5).reverse().map(m=>`<tr><td>${escapeHTML(m.name)}</td><td>${escapeHTML(m.category)}</td><td>${m.qty}</td><td>${money(m.price)}</td><td>${status(m)}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No medicines recorded.</td></tr>';
  document.getElementById("lowAlerts").innerHTML=low.length?low.map(m=>`<p style="padding:8px 0">⚠️ ${escapeHTML(m.name)} — only ${m.qty} left</p>`).join(""):"No low-stock medicines.";
 }
+
 function renderMedicines(){
  document.getElementById("medicineRows").innerHTML=data.medicines.map(m=>`<tr><td><b>${escapeHTML(m.name)}</b></td><td>${escapeHTML(m.category)}</td><td>${escapeHTML(m.brand)}</td><td>${m.qty}</td><td>${money(m.price)}</td><td>${escapeHTML(m.expiry)}</td><td>${status(m)}</td><td><div class="actions"><button class="small edit" onclick="editMedicine(${m.id})">Edit</button><button class="small delete" onclick="deleteMedicine(${m.id})">Delete</button></div></td></tr>`).join("")||'<tr><td colspan="8" class="empty">No medicine records.</td></tr>';
  document.getElementById("medicineCount").textContent=data.medicines.length+" records";
- document.getElementById("medCategory").innerHTML=data.categories.map(c=>`<option>${escapeHTML(c)}</option>`).join("");
- document.getElementById("medSupplier").innerHTML='<option value="">Select supplier</option>'+data.suppliers.map(s=>`<option>${escapeHTML(s.name)}</option>`).join("");
+ document.getElementById("medCategory").innerHTML=data.categories.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
+ document.getElementById("medSupplier").innerHTML='<option value="">Select supplier</option>'+data.suppliers.map(s=>`<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)}</option>`).join("");
  document.getElementById("saleMedicine").innerHTML=data.medicines.filter(m=>m.qty>0).map(m=>`<option value="${m.id}">${escapeHTML(m.name)} — ${money(m.price)} (${m.qty} available)</option>`).join("");
+ document.getElementById("medicineCategoryList").innerHTML=data.categories.map(c=>`<div class="category-item">💊 ${escapeHTML(c)}</div>`).join("");
  updateSalePrice();
 }
+
 function openMedicineForm(){
  document.getElementById("medicineForm").classList.remove("hidden");
  document.getElementById("medicineFormTitle").textContent="Add New Medicine";
@@ -272,17 +329,30 @@ function openMedicineForm(){
  document.getElementById("medMinimum").value=10;
 }
 function closeMedicineForm(){document.getElementById("medicineForm").classList.add("hidden")}
+
 function saveMedicine(e){
  e.preventDefault();
  const id=Number(document.getElementById("medId").value);
- const m={id:id||nextId(data.medicines),name:document.getElementById("medName").value.trim(),category:document.getElementById("medCategory").value,brand:document.getElementById("medBrand").value.trim(),qty:Number(document.getElementById("medQty").value),price:Number(document.getElementById("medPrice").value),expiry:document.getElementById("medExpiry").value,supplier:document.getElementById("medSupplier").value,minimum:Number(document.getElementById("medMinimum").value)};
- if(id)data.medicines=data.medicines.map(x=>x.id===id?m:x);else data.medicines.push(m);
+ const m={
+  id:id||nextId(data.medicines),
+  name:document.getElementById("medName").value.trim(),
+  category:document.getElementById("medCategory").value,
+  brand:document.getElementById("medBrand").value.trim(),
+  qty:Number(document.getElementById("medQty").value),
+  price:Number(document.getElementById("medPrice").value),
+  expiry:document.getElementById("medExpiry").value,
+  supplier:document.getElementById("medSupplier").value,
+  minimum:Number(document.getElementById("medMinimum").value)
+ };
+ if(id)data.medicines=data.medicines.map(x=>x.id===id?m:x);
+ else data.medicines.push(m);
  closeMedicineForm();save();alert("Medicine saved successfully.");
 }
+
 function editMedicine(id){
  const m=data.medicines.find(x=>x.id===id);if(!m)return;
- openMedicineForm();document.getElementById("medicineFormTitle").textContent="Edit Medicine";
- ["medId","medName","medCategory","medBrand","medQty","medPrice","medExpiry","medSupplier","medMinimum"].forEach((key,i)=>{});
+ openMedicineForm();
+ document.getElementById("medicineFormTitle").textContent="Edit Medicine";
  document.getElementById("medId").value=m.id;
  document.getElementById("medName").value=m.name;
  document.getElementById("medCategory").value=m.category;
@@ -293,7 +363,12 @@ function editMedicine(id){
  document.getElementById("medSupplier").value=m.supplier;
  document.getElementById("medMinimum").value=m.minimum;
 }
-function deleteMedicine(id){if(confirm("Delete this medicine?")){data.medicines=data.medicines.filter(m=>m.id!==id);save()}}
+function deleteMedicine(id){
+ if(confirm("Delete this medicine?")){
+  data.medicines=data.medicines.filter(m=>m.id!==id);save();
+ }
+}
+
 function renderInventory(){
  const low=data.medicines.filter(m=>m.qty>0&&m.qty<=m.minimum).length;
  const out=data.medicines.filter(m=>m.qty<=0).length;
@@ -302,27 +377,44 @@ function renderInventory(){
  document.getElementById("invLow").textContent=low;
  document.getElementById("invOut").textContent=out;
  document.getElementById("invExpired").textContent=expired;
- document.getElementById("inventoryRows").innerHTML=data.medicines.map(m=>`<tr><td>${escapeHTML(m.name)}</td><td>${m.qty}</td><td>${m.minimum}</td><td>${escapeHTML(m.expiry)}</td><td>${status(m)}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No records.</td></tr>';
+ document.getElementById("inventoryRows").innerHTML=data.medicines.map(m=>`<tr><td>${escapeHTML(m.name)}</td><td>${escapeHTML(m.category)}</td><td>${m.qty}</td><td>${m.minimum}</td><td>${escapeHTML(m.expiry)}</td><td>${status(m)}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">No records.</td></tr>';
 }
+
 function addCategory(e){
- e.preventDefault();const c=document.getElementById("newCategory").value.trim();
+ e.preventDefault();
+ const c=document.getElementById("newCategory").value.trim();
  if(data.categories.some(x=>x.toLowerCase()===c.toLowerCase()))return alert("Category already exists.");
- data.categories.push(c);document.getElementById("newCategory").value="";save();
+ data.categories.push(c);
+ document.getElementById("newCategory").value="";
+ save();
 }
 function renderCategories(){
  document.getElementById("categoryList").innerHTML=data.categories.map(c=>`<div class="summary" style="border-bottom:1px solid #edf1f5"><span>${escapeHTML(c)}</span><button class="small delete" onclick="deleteCategory('${escapeHTML(c).replace(/'/g,"\\'")}')">Delete</button></div>`).join("")||'<p class="empty">No categories.</p>';
 }
 function deleteCategory(c){
- if(data.medicines.some(m=>m.category===c))return alert("This category is assigned to a medicine. Change the medicine category first.");
+ if(allCategories.includes(c))return alert("This is a standard pharmacy category and cannot be deleted.");
+ if(data.medicines.some(m=>m.category===c))return alert("Change the category of medicines using it first.");
  if(confirm("Delete category?")){data.categories=data.categories.filter(x=>x!==c);save()}
 }
+
 function addSupplier(e){
- e.preventDefault();data.suppliers.push({id:nextId(data.suppliers),name:document.getElementById("supName").value,phone:document.getElementById("supPhone").value,email:document.getElementById("supEmail").value,address:document.getElementById("supAddress").value});e.target.reset();save();
+ e.preventDefault();
+ data.suppliers.push({
+  id:nextId(data.suppliers),
+  name:document.getElementById("supName").value,
+  phone:document.getElementById("supPhone").value,
+  email:document.getElementById("supEmail").value,
+  address:document.getElementById("supAddress").value
+ });
+ e.target.reset();save();
 }
 function renderSuppliers(){
  document.getElementById("supplierRows").innerHTML=data.suppliers.map(s=>`<tr><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.phone)}</td><td>${escapeHTML(s.email)}</td><td>${escapeHTML(s.address)}</td><td><button class="small delete" onclick="deleteSupplier(${s.id})">Delete</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">No suppliers.</td></tr>';
 }
-function deleteSupplier(id){if(confirm("Delete supplier?")){data.suppliers=data.suppliers.filter(s=>s.id!==id);save()}}
+function deleteSupplier(id){
+ if(confirm("Delete supplier?")){data.suppliers=data.suppliers.filter(s=>s.id!==id);save()}
+}
+
 function updateSalePrice(){
  const id=Number(document.getElementById("saleMedicine").value);
  const m=data.medicines.find(x=>x.id===id);
@@ -337,7 +429,14 @@ function recordSale(e){
  if(!m)return alert("Please add a medicine with available stock.");
  if(qty<1||qty>m.qty)return alert("Insufficient stock. Available quantity: "+m.qty);
  m.qty-=qty;
- const sale={id:nextId(data.sales),receipt:"RX-"+Date.now().toString().slice(-8),date:new Date().toLocaleString(),customer:document.getElementById("saleCustomer").value,medicine:m.name,qty,unit:m.price,total:m.price*qty,payment:document.getElementById("salePayment").value};
+ const sale={
+  id:nextId(data.sales),
+  receipt:"RX-"+Date.now().toString().slice(-8),
+  date:new Date().toLocaleString(),
+  customer:document.getElementById("saleCustomer").value,
+  medicine:m.name,qty,unit:m.price,total:m.price*qty,
+  payment:document.getElementById("salePayment").value
+ };
  data.sales.push(sale);
  document.getElementById("receiptArea").innerHTML=`<div class="panel receipt"><h3>Sale Recorded</h3><p>Receipt: ${sale.receipt}</p><p>Customer: ${escapeHTML(sale.customer)}</p><p>Medicine: ${escapeHTML(sale.medicine)} × ${qty}</p><p>Total: <b>${money(sale.total)}</b></p><p>Payment: ${escapeHTML(sale.payment)}</p></div>`;
  e.target.reset();save();
@@ -345,13 +444,19 @@ function recordSale(e){
 function renderSales(){
  document.getElementById("salesRows").innerHTML=data.sales.slice().reverse().map(s=>`<tr><td>${s.receipt}</td><td>${escapeHTML(s.date)}</td><td>${escapeHTML(s.customer)}</td><td>${escapeHTML(s.medicine)}</td><td>${s.qty}</td><td>${money(s.total)}</td><td>${escapeHTML(s.payment)}</td></tr>`).join("")||'<tr><td colspan="7" class="empty">No sales recorded.</td></tr>';
 }
+
 function addCustomer(e){
- e.preventDefault();data.customers.push({id:nextId(data.customers),name:document.getElementById("custName").value,phone:document.getElementById("custPhone").value});e.target.reset();save();
+ e.preventDefault();
+ data.customers.push({id:nextId(data.customers),name:document.getElementById("custName").value,phone:document.getElementById("custPhone").value});
+ e.target.reset();save();
 }
 function renderCustomers(){
  document.getElementById("customerRows").innerHTML=data.customers.map(c=>`<tr><td>${escapeHTML(c.name)}</td><td>${escapeHTML(c.phone)}</td><td><button class="small delete" onclick="deleteCustomer(${c.id})">Delete</button></td></tr>`).join("")||'<tr><td colspan="3" class="empty">No customers.</td></tr>';
 }
-function deleteCustomer(id){if(confirm("Delete customer?")){data.customers=data.customers.filter(c=>c.id!==id);save()}}
+function deleteCustomer(id){
+ if(confirm("Delete customer?")){data.customers=data.customers.filter(c=>c.id!==id);save()}
+}
+
 function renderReports(){
  const total=data.sales.reduce((s,x)=>s+x.total,0);
  document.getElementById("reportSales").textContent=money(total);
@@ -363,10 +468,20 @@ function renderReports(){
 function exportSales(){
  const rows=[["Receipt","Date","Customer","Medicine","Quantity","Unit Price","Total","Payment"],...data.sales.map(s=>[s.receipt,s.date,s.customer,s.medicine,s.qty,s.unit,s.total,s.payment])];
  const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="pharmacy-sales-report.csv";a.click();URL.revokeObjectURL(a.href);
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="pharmacy-sales-report.csv";a.click();URL.revokeObjectURL(a.href);
 }
+
 function saveSettings(e){
- e.preventDefault();data.settings={name:document.getElementById("settingName").value,phone:document.getElementById("settingPhone").value,address:document.getElementById("settingAddress").value,admin:document.getElementById("settingAdmin").value};save();alert("Settings saved.");
+ e.preventDefault();
+ data.settings={
+  name:document.getElementById("settingName").value,
+  phone:document.getElementById("settingPhone").value,
+  address:document.getElementById("settingAddress").value,
+  admin:document.getElementById("settingAdmin").value
+ };
+ save();alert("Settings saved.");
 }
 function renderSettings(){
  document.getElementById("settingName").value=data.settings.name||"";
@@ -379,9 +494,19 @@ function clearAllData(){
   data=JSON.parse(JSON.stringify(defaults));save();alert("System data has been reset.");
  }
 }
+
 function renderAll(){
- renderDashboard();renderMedicines();renderInventory();renderCategories();renderSuppliers();renderSales();renderCustomers();renderReports();renderSettings();
+ renderDashboard();
+ renderMedicines();
+ renderInventory();
+ renderCategories();
+ renderSuppliers();
+ renderSales();
+ renderCustomers();
+ renderReports();
+ renderSettings();
 }
+
 document.getElementById("today").textContent=new Date().toLocaleDateString("en-PH",{dateStyle:"medium"});
 renderAll();
 </script>
